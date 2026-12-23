@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+
+<head>
+    <meta charset="utf-8">
+    <title>Calculadora de caños de gas natural</title>
+    <meta name=""
+        content="Calculadora de diámetro de cañería para gas natural. Se cargan la longitud en metros y el caudal en m³/h y muestra el caño a usar.">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="./diseño.css">
+</head>
+
+<body>
+    <main>
+        <h1>Calculadora de caños · Gas natural</h1>
+        <p class="sub">Densidad 0,65 · Caída de presión 10 mm</p>
+        <section class="caja rapida">
+            <label for="l">Longitud de la cañería (m)</label>
+            <input id="l" inputmode="decimal" placeholder="Ej: 2">
+            <label for="q">Consumo</label>
+            <input id="q" inputmode="numeric" placeholder="Ej: 8752">
+            <dl aria-live="polite">
+                <div>
+                    <dt>Metros cúbicos m³</dt>
+                    <dd id="metros">—</dd>
+                </div>
+            </dl>
+        </section>
+        <section class="caja resultado" id="resultado" aria-live="polite">
+            <div id="diametro">—</div>
+        </section>
+    </main>
+    <script src="./js.js"></script>
+</body>
+
+</html>
