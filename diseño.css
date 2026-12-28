@@ -8,6 +8,8 @@
     --rojo: #b3261e;
 }
 
+/* MODO OSCURO */
+
 @media (prefers-color-scheme: dark) {
     :root {
         --fondo: #171612;
@@ -19,26 +21,51 @@
     }
 }
 
+/* CONFIGURACIÓN GENERAL */
+
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
-    padding: 16px;
+    padding: 24px;
     background: var(--fondo);
     color: var(--texto);
     font: 16px/1.45 system-ui, sans-serif;
 }
 
 main {
-    max-width: 460px;
+    max-width: 1400px;
     margin: auto;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 12px;
+    align-items: start;
+}
+
+/* TÍTULOS */
+
+header {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
 }
 
 h1 {
-    font-size: 1.4rem;
+    font-size: 1.8rem;
     margin: 8px 0 2px;
+}
+
+h2 {
+    font-size: 1.2rem;
+    margin: 0 0 10px;
+}
+
+h3 {
+    font-size: 1rem;
+    margin: 20px 0 10px;
 }
 
 .sub,
@@ -47,17 +74,34 @@ h1 {
     color: var(--gris);
 }
 
-.nota {
-    font-size: .85rem;
+.sub {
+    font-size: 0.9rem;
 }
+
+/* DISTRIBUCIÓN */
+
+.calculadora {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.planilla-seccion {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+}
+
+/* CAJAS */
 
 .caja {
     background: var(--caja);
     border: 1px solid var(--borde);
     border-radius: 14px;
-    padding: 16px;
+    padding: 18px;
     margin-bottom: 14px;
 }
+
+/* FORMULARIO */
 
 label {
     display: block;
@@ -68,53 +112,204 @@ label {
 input {
     width: 100%;
     font: inherit;
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     padding: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     border: 1px solid var(--borde);
     border-radius: 10px;
     background: var(--fondo);
     color: var(--texto);
+    outline: none;
+    transition: border 0.2s;
 }
 
-dl {
-    margin: 0;
+input:focus {
+    border-color: var(--amarillo);
 }
 
-dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--borde);
+/* RESULTADOS */
+
+.resultados {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 15px 0 20px;
 }
 
-dd {
-    margin: 0;
+.resultados div {
+    display: block;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: var(--fondo);
+}
+
+.resultados dt {
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.resultados dd {
+    margin-top: 5px;
+    font-size: 1.1rem;
     font-weight: 700;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.resultados .resultado-diametro {
+    grid-column: 1 / -1;
+    border-color: var(--amarillo);
+}
+
+.resultado-diametro dd {
+    font-size: 1.35rem;
+}
+
+/* BOTÓN AGREGAR */
+
+button {
+    cursor: pointer;
+    font: inherit;
+}
+
+.mas {
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px;
+    font-weight: 700;
+    font-size: 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--amarillo);
+    color: #1c1b18;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.mas:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.mas:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* PLANILLA Y TABLA */
+
+.planilla {
+    min-width: 0;
+    overflow-x: auto;
+    padding: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+    border: 1px solid var(--borde);
+    padding: 10px 8px;
+    text-align: right;
     white-space: nowrap;
 }
 
-.resultado {
-    text-align: center;
-    border: 2px solid var(--amarillo);
+thead th {
+    background: var(--fondo);
+    color: var(--texto);
+    font-weight: 700;
 }
 
-#diametro {
-    font-size: 2.6rem;
-    font-weight: 800;
-    line-height: 1.15;
+tbody tr:hover {
+    background: var(--fondo);
 }
 
-#detalle {
-    margin: 4px 0 0;
-}
+/* BOTÓN BORRAR */
 
-.resultado.error {
-    border-color: var(--rojo);
-}
-
-.resultado.error #diametro {
-    font-size: 1.2rem;
+.borrar {
+    border: 0;
+    background: none;
     color: var(--rojo);
+    font-size: 1.3rem;
+    padding: 4px 10px;
+}
+
+.borrar:hover {
+    opacity: 0.7;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    body {
+        padding: 16px;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    header,
+    .calculadora,
+    .planilla-seccion {
+        width: 100%;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    h2 {
+        margin-top: 20px;
+    }
+
+    .planilla {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 850px;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    .caja {
+        padding: 14px;
+    }
+
+    .resultados {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .resultados dd {
+        font-size: 1rem;
+    }
+}
+
+/* BOTÓN COPIAR PARA AUTOCAD */
+
+.planilla-seccion button:not(.borrar) {
+    margin-top: 12px;
+    padding: 11px 18px;
+    font-weight: 700;
+    border: 0;
+    border-radius: 10px;
+    background: var(--amarillo);
+    color: #1c1b18;
+}
+
+.planilla-seccion button:not(.borrar):hover {
+    opacity: 0.85;
 }

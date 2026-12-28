@@ -2,34 +2,102 @@
 <html lang="es-AR">
 
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de caños de gas natural</title>
-    <meta name=""
-        content="Calculadora de diámetro de cañería para gas natural. Se cargan la longitud en metros y el caudal en m³/h y muestra el caño a usar.">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="stylesheet" href="./diseño.css">
 </head>
 
 <body>
+
     <main>
-        <h1>Calculadora de caños · Gas natural</h1>
-        <p class="sub">Densidad 0,65 · Caída de presión 10 mm</p>
-        <section class="caja rapida">
-            <label for="l">Longitud de la cañería (m)</label>
-            <input id="l" inputmode="decimal" placeholder="Ej: 2">
-            <label for="q">Consumo</label>
-            <input id="q" inputmode="numeric" placeholder="Ej: 8752">
-            <dl aria-live="polite">
-                <div>
-                    <dt>Metros cúbicos m³</dt>
-                    <dd id="metros">—</dd>
-                </div>
-            </dl>
+        <header>
+            <h1>Calculadora de caños · Gas natural</h1>
+            <p class="sub">Densidad 0,65 · Caída de presión 10 mm</p>
+        </header>
+
+        <section class="calculadora">
+            <h2>Nuevo tramo</h2>
+
+            <form class="caja" id="form">
+
+                <label for="nombre">Nombre del tramo</label>
+                <input type="text" id="nombre" placeholder="Ej: A-B" required>
+
+                <label for="real">Longitud real (m)</label>
+                <input type="text" id="real" inputmode="decimal" placeholder="Ej: 20" required>
+
+                <label for="consumo">Consumo (kcal/h)</label>
+                <input type="text" id="consumo" inputmode="decimal" placeholder="Ej: 11160" required>
+
+                <h3>Resultados del cálculo</h3>
+
+                <dl class="resultados" aria-live="polite">
+
+                    <div>
+                        <dt>Consumo ingresado</dt>
+                        <dd id="consumoResultado">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Longitud real</dt>
+                        <dd id="realResultado">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Longitud equivalente</dt>
+                        <dd id="equivalente">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Longitud total</dt>
+                        <dd id="total">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Metros cúbicos</dt>
+                        <dd id="metros">—</dd>
+                    </div>
+
+                    <div class="resultado-diametro">
+                        <dt>Diámetro del caño</dt>
+                        <dd id="diametro">—</dd>
+                    </div>
+
+                </dl>
+
+                <button class="mas" id="mas" type="submit" disabled>
+                    + Agregar a la tabla
+                </button>
+
+            </form>
         </section>
-        <section class="caja resultado" id="resultado" aria-live="polite">
-            <div id="diametro">—</div>
+
+        <section class="planilla-seccion">
+            <h2>Planilla de tramos</h2>
+
+            <div class="caja planilla">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tramo</th>
+                            <th>Long. real</th>
+                            <th>Long. equiv.</th>
+                            <th>Long. total</th>
+                            <th>Consumo kcal/h</th>
+                            <th>m³/h</th>
+                            <th>Caño (mm)</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="filas"></tbody>
+                </table>
+            </div>
         </section>
+
     </main>
+
     <script src="./js.js"></script>
 </body>
 
