@@ -258,7 +258,7 @@ function dibujarTabla() {
     c.font = '15px Calibri, Arial, sans-serif';
     c.textBaseline = 'middle';
     c.strokeStyle = '#000';
-    c.lineWidth = 1;
+    c.lineWidth = 0.5;
 
     datos.forEach((fila, i) => {
         let x = 0;
