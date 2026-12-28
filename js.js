@@ -302,6 +302,7 @@ botonCad.textContent = 'Copiar';
 $('filas').closest('table').after(botonCad);
 
 // Dibuja la tabla con aspecto de Excel en un canvas.
+
 function dibujarTabla() {
 
     const titulos = [
@@ -318,14 +319,8 @@ function dibujarTabla() {
     const anchos = [90, 105, 115, 115, 125, 105, 110, 150];
 
     const alineacion = [
-        'center',
-        'right',
-        'right',
-        'right',
-        'right',
-        'right',
-        'center',
-        'center'
+        'center', 'right', 'right', 'right',
+        'right', 'right', 'center', 'center'
     ];
 
     const datos = [
@@ -342,26 +337,36 @@ function dibujarTabla() {
         ])
     ];
 
-    const alto = 28;
+    const altoTitulo = 45;
+    const altoFila = 28;
     const escala = 3;
 
     const ancho = anchos.reduce((a, b) => a + b, 0);
+    const alto = altoTitulo + datos.length * altoFila;
 
     const canvas = document.createElement('canvas');
 
     canvas.width = (ancho + 1) * escala;
-    canvas.height = (datos.length * alto + 1) * escala;
+    canvas.height = (alto + 1) * escala;
 
     const c = canvas.getContext('2d');
 
     c.scale(escala, escala);
 
+    // Fondo blanco
     c.fillStyle = '#fff';
-    c.fillRect(0, 0, ancho + 1, datos.length * alto + 1);
+    c.fillRect(0, 0, ancho + 1, alto + 1);
 
-    c.font = '15px Calibri, Arial, sans-serif';
+    // TÍTULO PRINCIPAL
+    c.fillStyle = '#000';
+    c.font = 'bold 21px Calibri, Arial, sans-serif';
+    c.textAlign = 'center';
     c.textBaseline = 'middle';
 
+    c.fillText('PLANILLA DE CÁLCULO', ancho / 2, altoTitulo / 2);
+
+    // Tabla
+    c.font = '15px Calibri, Arial, sans-serif';
     c.strokeStyle = '#000';
     c.lineWidth = 0.5;
 
@@ -372,9 +377,9 @@ function dibujarTabla() {
         fila.forEach((valor, j) => {
 
             const w = anchos[j];
-            const y = i * alto;
+            const y = altoTitulo + i * altoFila;
 
-            c.strokeRect(x + 0.5, y + 0.5, w, alto);
+            c.strokeRect(x + 0.5, y + 0.5, w, altoFila);
 
             const a = i === 0 ? 'center' : alineacion[j];
 
@@ -388,7 +393,13 @@ function dibujarTabla() {
             c.textAlign = a;
             c.fillStyle = '#000';
 
-            c.fillText(valor, tx, y + alto / 2, w - 10);
+            if (i === 0) {
+                c.font = 'bold 14px Calibri, Arial, sans-serif';
+            } else {
+                c.font = '15px Calibri, Arial, sans-serif';
+            }
+
+            c.fillText(valor, tx, y + altoFila / 2, w - 10);
 
             x += w;
         });
@@ -396,6 +407,7 @@ function dibujarTabla() {
 
     return canvas;
 }
+
 
 // Copiar o descargar la imagen de la tabla.
 botonCad.addEventListener('click', async () => {
