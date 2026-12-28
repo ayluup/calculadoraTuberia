@@ -219,51 +219,82 @@ $('nombre').addEventListener('input', calcular);
 $('real').addEventListener('input', calcular);
 $('consumo').addEventListener('input', calcular);
 
-calcular();const botonCad = document.createElement('button');
+calcular();
+
+const botonCad = document.createElement('button');
 botonCad.type = 'button';
 botonCad.textContent = 'Copiar';
 $('filas').closest('table').after(botonCad);
 
+// Dibuja la tabla con aspecto de Excel en un canvas
+function dibujarTabla() {
+    const titulos = ['TRAMO', 'LONG.REAL', 'LONG. EQUIV', 'LONG. TOTAL',
+                     'CONSUMO', 'METRO 3', 'CALCULO', 'ADOPTADO'];
+    const anchos = [90, 105, 115, 115, 125, 105, 110, 150];
+    const alineacion = ['center', 'right', 'right', 'right',
+                        'right', 'right', 'center', 'center'];
+    const datos = [titulos, ...tramos.map(t => [
+        t.nombre,
+        formato(t.real, 1),
+        formato(t.equivalente),
+        formato(t.total),
+        String(t.consumo).replace('.', ','),
+        formato(t.metros),
+        String(t.diametro),
+        String(t.diametro)
+    ])];
+
+    const alto = 28;
+    const escala = 3; // para que no se vea borroso al imprimir
+    const ancho = anchos.reduce((a, b) => a + b, 0);
+    const canvas = document.createElement('canvas');
+    canvas.width = (ancho + 1) * escala;
+    canvas.height = (datos.length * alto + 1) * escala;
+
+    const c = canvas.getContext('2d');
+    c.scale(escala, escala);
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, ancho + 1, datos.length * alto + 1);
+    c.font = '15px Calibri, Arial, sans-serif';
+    c.textBaseline = 'middle';
+    c.strokeStyle = '#000';
+    c.lineWidth = 1;
+
+    datos.forEach((fila, i) => {
+        let x = 0;
+        fila.forEach((valor, j) => {
+            const w = anchos[j];
+            const y = i * alto;
+            c.strokeRect(x + 0.5, y + 0.5, w, alto);
+
+            const a = i === 0 ? 'center' : alineacion[j];
+            const tx = a === 'center' ? x + w / 2 : a === 'right' ? x + w - 6 : x + 6;
+            c.textAlign = a;
+            c.fillStyle = '#000';
+            c.fillText(valor, tx, y + alto / 2, w - 10);
+            x += w;
+        });
+    });
+
+    return canvas;
+}
+
 botonCad.addEventListener('click', async () => {
     if (!tramos.length) return alert('Primero agregá un tramo');
 
-    const titulos = ['Tramo', 'Long. real', 'Long. equiv.', 'Long. total',
-                     'Consumo', 'm3/h', 'Diametro'];
-    const datos = [titulos, ...[...$('filas').rows].map(fila =>
-        [...fila.cells].slice(0, 7).map(celda => celda.textContent)
-    )];
-
-    const limpiar = s => s.replace(/\\/g, '/').replace(/"/g, "'")
-                          .replace(/Ø\s*/g, '%%c');
-    const x = [0];
-    titulos.forEach((_, i) =>
-        x.push(x[i] + Math.max(...datos.map(f => f[i].length)) + 2));
-    const ancho = x[x.length - 1];
-    const alto = datos.length * 2;
-
-    const dibujo = [];
-    for (let i = 0; i <= datos.length; i++)
-        dibujo.push(`(ln 0 ${i * 2} ${ancho} ${i * 2})`);
-    x.forEach(c => dibujo.push(`(ln ${c} 0 ${c} ${alto})`));
-    datos.forEach((fila, i) => fila.forEach((valor, j) =>
-        dibujo.push(`(tx ${x[j] + 1} ${i * 2 + 1.5} "${limpiar(valor)}")`)));
-
-    const lisp = [
-        '(progn',
-        '(setq p (getpoint "\\nEsquina superior izquierda: "))',
-        '(setq h (getdist p "\\nAltura de texto: "))',
-        '(defun pp (a b) (trans (list (+ (car p) (* a h)) (- (cadr p) (* b h)) 0.0) 1 0))',
-        `(defun ln (a b c d) (entmake (list '(0 . "LINE") (cons 10 (pp a b)) (cons 11 (pp c d)))))`,
-        `(defun tx (a b s) (entmake (list '(0 . "TEXT") (cons 10 (pp a b)) (cons 40 h) (cons 1 s))))`,
-        ...dibujo,
-        '(princ))'
-    ].join('\n') + '\n';
+    const canvas = dibujarTabla();
 
     try {
-        await navigator.clipboard.writeText(lisp);
+        const imagen = new Promise(ok => canvas.toBlob(ok, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': imagen })]);
         botonCad.textContent = 'Copiado';
     } catch {
-        botonCad.textContent = 'No se pudo copiar';
+        // Si el navegador no permite copiar, descarga la imagen
+        const enlace = document.createElement('a');
+        enlace.href = canvas.toDataURL('image/png');
+        enlace.download = 'tabla.png';
+        enlace.click();
+        botonCad.textContent = 'Imagen descargada';
     }
     setTimeout(() => botonCad.textContent = 'Copiar', 2000);
 });
