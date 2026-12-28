@@ -1,3 +1,4 @@
+
 const DE = [20, 25, 32, 40, 50, 63, 75, 90, 110];
 
 const TABLA = [
@@ -62,14 +63,17 @@ const TABLA = [
     [195, 401, 886, 1951, 3929, 7527, 13988, 19786, 29586, 53806],
     [200, 396, 875, 1926, 3880, 7432, 13812, 19537, 29214, 53129]
 ];
+
 const PODER_CALORIFICO = 9300;
+const MAX_LONGITUD_REAL = 200;
 
 const $ = id => document.getElementById(id);
 
 let tramos = [];
 
+// Convierte números con punto o coma decimal.
 function numero(texto) {
-    const valor = texto.trim().replace(',', '.');
+    const valor = String(texto).trim().replace(',', '.');
 
     if (!/^\d+(\.\d+)?$/.test(valor)) {
         return NaN;
@@ -78,6 +82,7 @@ function numero(texto) {
     return Number(valor);
 }
 
+// Da formato a los números.
 function formato(valor, decimales = 2) {
     return valor.toLocaleString('es-AR', {
         minimumFractionDigits: decimales,
@@ -85,52 +90,104 @@ function formato(valor, decimales = 2) {
     });
 }
 
-function calcularDiametro(longitud, metros) {
-    const fila = TABLA.find(f => f[0] >= longitud);
+// Busca el diámetro según longitud REAL y caudal.
+function calcularDiametro(longitudReal, metrosCubicos) {
 
-    if (!fila) return 'Fuera de tabla';
+    if (
+        !Number.isFinite(longitudReal) ||
+        longitudReal <= 0 ||
+        longitudReal > MAX_LONGITUD_REAL
+    ) {
+        return 'Fuera de tabla';
+    }
 
+    // Busca la siguiente longitud disponible.
+    const fila = TABLA.find(f => f[0] >= longitudReal);
+
+    if (!fila) {
+        return 'Fuera de tabla';
+    }
+
+    // Convierte m³/h a litros/h.
+    const litrosHora = metrosCubicos * 1000;
+
+    // Compara el caudal con cada diámetro.
     const indice = fila.slice(1).findIndex(
-        capacidad => capacidad >= metros * 1000
+        capacidad => capacidad >= litrosHora
     );
 
-    if (indice === -1) return 'Supera la tabla';
+    if (indice === -1) {
+        return 'Supera la tabla';
+    }
 
     return DE[indice];
 }
+
+// Realiza los cálculos del tramo.
 function calcular() {
+
     const nombre = $('nombre').value.trim();
     const real = numero($('real').value);
     const consumo = numero($('consumo').value);
 
-    const validoReal = Number.isFinite(real) && real > 0;
-    const validoConsumo = Number.isFinite(consumo) && consumo > 0;
+    const validoReal =
+        Number.isFinite(real) &&
+        real > 0 &&
+        real <= MAX_LONGITUD_REAL;
 
+    const validoConsumo =
+        Number.isFinite(consumo) &&
+        consumo > 0;
+
+    // Longitud equivalente: 12 % de la longitud real.
     const equivalente = validoReal ? real * 0.12 : 0;
+
+    // Longitud total.
     const total = validoReal ? real + equivalente : 0;
-    const metros = validoConsumo ? consumo / PODER_CALORIFICO : 0;
 
+    // Conversión de kcal/h a m³/h.
+    const metros = validoConsumo
+        ? consumo / PODER_CALORIFICO
+        : 0;
+
+    // Muestra el consumo.
     $('consumoResultado').textContent =
-        validoConsumo ? consumo.toLocaleString('es-AR') + ' kcal/h' : '—';
+        validoConsumo
+            ? consumo.toLocaleString('es-AR') + ' kcal/h'
+            : '—';
 
+    // Muestra la longitud real.
     $('realResultado').textContent =
-        validoReal ? formato(real) + ' m' : '—';
+        validoReal
+            ? formato(real) + ' m'
+            : '—';
 
+    // Muestra la longitud equivalente.
     $('equivalente').textContent =
-        validoReal ? formato(equivalente) + ' m' : '—';
+        validoReal
+            ? formato(equivalente) + ' m'
+            : '—';
 
+    // Muestra la longitud total.
     $('total').textContent =
-        validoReal ? formato(total) + ' m' : '—';
+        validoReal
+            ? formato(total) + ' m'
+            : '—';
 
+    // Muestra los metros cúbicos por hora.
     $('metros').textContent =
-        validoConsumo ? formato(metros, 2) + ' m³/h' : '—';
+        validoConsumo
+            ? formato(metros, 3) + ' m³/h'
+            : '—';
 
     const valido = nombre && validoReal && validoConsumo;
 
     let diametro = '—';
 
+    // IMPORTANTE:
+    // Se utiliza la longitud REAL, NO la longitud total.
     if (valido) {
-        diametro = calcularDiametro(total, metros);
+        diametro = calcularDiametro(real, metros);
     }
 
     $('diametro').textContent =
@@ -150,7 +207,10 @@ function calcular() {
         diametro
     };
 }
+
+// Agrega un tramo a la tabla.
 function agregarTramo(evento) {
+
     evento.preventDefault();
 
     const tramo = calcular();
@@ -168,29 +228,35 @@ function agregarTramo(evento) {
     calcular();
 }
 
+// Actualiza las filas de la tabla.
 function actualizarTabla() {
+
     const filas = $('filas');
 
     filas.innerHTML = '';
 
     tramos.forEach((tramo, indice) => {
+
         const fila = document.createElement('tr');
 
         const valores = [
             tramo.nombre,
-            formato(tramo.real,1) + ' m',
+            formato(tramo.real, 1) + ' m',
             formato(tramo.equivalente) + ' m',
             formato(tramo.total) + ' m',
             tramo.consumo.toLocaleString('es-AR') + ' kcal/h',
-            formato(tramo.metros, 2),
+            formato(tramo.metros, 3),
             typeof tramo.diametro === 'number'
                 ? 'Ø ' + tramo.diametro + ' mm'
                 : tramo.diametro
         ];
 
         valores.forEach(valor => {
+
             const celda = document.createElement('td');
+
             celda.textContent = valor;
+
             fila.appendChild(celda);
         });
 
@@ -203,75 +269,127 @@ function actualizarTabla() {
         borrar.setAttribute('aria-label', 'Eliminar tramo');
 
         borrar.addEventListener('click', () => {
+
             tramos.splice(indice, 1);
+
             actualizarTabla();
         });
 
         accion.appendChild(borrar);
+
         fila.appendChild(accion);
+
         filas.appendChild(fila);
     });
 }
 
+// Eventos del formulario.
 $('form').addEventListener('submit', agregarTramo);
 
 $('nombre').addEventListener('input', calcular);
 $('real').addEventListener('input', calcular);
 $('consumo').addEventListener('input', calcular);
 
+// Cálculo inicial.
 calcular();
 
+// Botón para copiar la tabla como imagen.
 const botonCad = document.createElement('button');
+
 botonCad.type = 'button';
 botonCad.textContent = 'Copiar';
+
 $('filas').closest('table').after(botonCad);
 
-// Dibuja la tabla con aspecto de Excel en un canvas
+// Dibuja la tabla con aspecto de Excel en un canvas.
 function dibujarTabla() {
-    const titulos = ['TRAMO', 'LONG.REAL', 'LONG. EQUIV', 'LONG. TOTAL',
-                     'CONSUMO', 'METRO 3', 'CALCULO', 'ADOPTADO'];
+
+    const titulos = [
+        'TRAMO',
+        'LONG.REAL',
+        'LONG. EQUIV',
+        'LONG. TOTAL',
+        'CONSUMO',
+        'METRO 3',
+        'CALCULO',
+        'ADOPTADO'
+    ];
+
     const anchos = [90, 105, 115, 115, 125, 105, 110, 150];
-    const alineacion = ['center', 'right', 'right', 'right',
-                        'right', 'right', 'center', 'center'];
-    const datos = [titulos, ...tramos.map(t => [
-        t.nombre,
-        formato(t.real, 1),
-        formato(t.equivalente),
-        formato(t.total),
-        String(t.consumo).replace('.', ','),
-        formato(t.metros),
-        String(t.diametro),
-        String(t.diametro)
-    ])];
+
+    const alineacion = [
+        'center',
+        'right',
+        'right',
+        'right',
+        'right',
+        'right',
+        'center',
+        'center'
+    ];
+
+    const datos = [
+        titulos,
+        ...tramos.map(t => [
+            t.nombre,
+            formato(t.real, 1),
+            formato(t.equivalente),
+            formato(t.total),
+            String(t.consumo).replace('.', ','),
+            formato(t.metros, 3),
+            String(t.diametro),
+            String(t.diametro)
+        ])
+    ];
 
     const alto = 28;
-    const escala = 3; // para que no se vea borroso al imprimir
+    const escala = 3;
+
     const ancho = anchos.reduce((a, b) => a + b, 0);
+
     const canvas = document.createElement('canvas');
+
     canvas.width = (ancho + 1) * escala;
     canvas.height = (datos.length * alto + 1) * escala;
 
     const c = canvas.getContext('2d');
+
     c.scale(escala, escala);
+
     c.fillStyle = '#fff';
     c.fillRect(0, 0, ancho + 1, datos.length * alto + 1);
+
     c.font = '15px Calibri, Arial, sans-serif';
     c.textBaseline = 'middle';
+
     c.strokeStyle = '#000';
     c.lineWidth = 0.5;
 
     datos.forEach((fila, i) => {
+
         let x = 0;
+
         fila.forEach((valor, j) => {
+
             const w = anchos[j];
             const y = i * alto;
+
             c.strokeRect(x + 0.5, y + 0.5, w, alto);
 
             const a = i === 0 ? 'center' : alineacion[j];
-            const tx = a === 'center' ? x + w / 2 : a === 'right' ? x + w - 6 : x + 6;
+
+            const tx =
+                a === 'center'
+                    ? x + w / 2
+                    : a === 'right'
+                        ? x + w - 6
+                        : x + 6;
+
             c.textAlign = a;
             c.fillStyle = '#000';
+
             c.fillText(valor, tx, y + alto / 2, w - 10);
+
             x += w;
         });
     });
@@ -279,22 +397,41 @@ function dibujarTabla() {
     return canvas;
 }
 
+// Copiar o descargar la imagen de la tabla.
 botonCad.addEventListener('click', async () => {
-    if (!tramos.length) return alert('Primero agregá un tramo');
+
+    if (!tramos.length) {
+        return alert('Primero agregá un tramo');
+    }
 
     const canvas = dibujarTabla();
 
     try {
-        const imagen = new Promise(ok => canvas.toBlob(ok, 'image/png'));
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': imagen })]);
+
+        const imagen = new Promise(ok =>
+            canvas.toBlob(ok, 'image/png')
+        );
+
+        await navigator.clipboard.write([
+            new ClipboardItem({
+                'image/png': imagen
+            })
+        ]);
+
         botonCad.textContent = 'Copiado';
+
     } catch {
-        // Si el navegador no permite copiar, descarga la imagen
+
         const enlace = document.createElement('a');
+
         enlace.href = canvas.toDataURL('image/png');
         enlace.download = 'tabla.png';
         enlace.click();
+
         botonCad.textContent = 'Imagen descargada';
     }
-    setTimeout(() => botonCad.textContent = 'Copiar', 2000);
+
+    setTimeout(() => {
+        botonCad.textContent = 'Copiar';
+    }, 2000);
 });

@@ -4,31 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Calculadora de caños de gas natural</title>
+
     <link rel="stylesheet" href="./diseño.css">
 </head>
 
 <body>
 
     <main>
+
         <header>
             <h1>Calculadora de caños · Gas natural</h1>
             <p class="sub">Densidad 0,65 · Caída de presión 10 mm</p>
         </header>
 
         <section class="calculadora">
+
             <h2>Nuevo tramo</h2>
 
             <form class="caja" id="form">
 
                 <label for="nombre">Nombre del tramo</label>
-                <input type="text" id="nombre" placeholder="Ej: A-B" required>
+                <input type="text" id="nombre" placeholder="Ej: A-B" maxlength="30" autocomplete="off" required>
 
                 <label for="real">Longitud real (m)</label>
-                <input type="text" id="real" inputmode="decimal" placeholder="Ej: 20" required>
+                <input type="text" id="real" inputmode="decimal" placeholder="Ej: 20" maxlength="10" autocomplete="off"
+                    required>
 
                 <label for="consumo">Consumo (kcal/h)</label>
-                <input type="text" id="consumo" inputmode="decimal" placeholder="Ej: 11160" required>
+                <input type="text" id="consumo" inputmode="decimal" placeholder="Ej: 11160" maxlength="15"
+                    autocomplete="off" required>
 
                 <h3>Resultados del cálculo</h3>
 
@@ -71,13 +77,17 @@
                 </button>
 
             </form>
+
         </section>
 
         <section class="planilla-seccion">
+
             <h2>Planilla de tramos</h2>
 
             <div class="caja planilla">
+
                 <table>
+
                     <thead>
                         <tr>
                             <th>Tramo</th>
@@ -92,13 +102,17 @@
                     </thead>
 
                     <tbody id="filas"></tbody>
+
                 </table>
+
             </div>
+
         </section>
 
     </main>
 
     <script src="./js.js"></script>
+
 </body>
 
 </html>
